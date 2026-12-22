@@ -103,7 +103,7 @@ test('story index presents all reviewed stories', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Engineering Stories' })).toBeVisible();
   await expect(page.locator('article')).toHaveCount(6);
   await expect(page.locator('article a[href^="/stories/"]')).toHaveCount(12);
-  await expect(page.getByText('월정산 장애 → 다음 월정산 정상 마감')).toBeVisible();
+  await expect(page.getByText('배치 안정화 → 다음 월정산 정상 마감')).toBeVisible();
   await expect(
     page.getByRole('link', { name: /운영 로그로 선별한 레거시 API의 ECS 이전·통합/ }).first(),
   ).toBeVisible();
@@ -137,7 +137,7 @@ test('experience presents the full company scope in scannable sections', async (
     page.getByRole('link', { name: /운영 로그로 선별한 레거시 API의 ECS 이전·통합/ }),
   ).toHaveAttribute('href', '/stories/legacy-backend-lifecycle/');
   await expect(
-    page.getByRole('link', { name: /무음 실패한 월정산을 다음 운영 주기까지 닫은 장애 대응/ }),
+    page.getByRole('link', { name: /월정산 배치를 안정화하고 다음 마감까지 확인한 과정/ }),
   ).toHaveAttribute('href', '/stories/settlement-incident-closure/');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
