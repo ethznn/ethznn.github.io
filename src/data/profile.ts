@@ -88,7 +88,7 @@ export const products: Product[] = [
     name: 'Plico',
     status: 'App Store 출시 · 개발 및 운영 중',
     summary:
-      '친구들과 가능한 날짜를 모아 약속을 확정하고 Apple Calendar 또는 Google Calendar에 저장하는 iPhone 앱. App Store 출시 후 계속 개발·운영하고 있습니다.',
+      'Apple 미리 알림의 할 일을 캘린더 일정 사이에 배치하고, 잠금 화면에서 지금 할 일과 남은 시간을 확인하는 플래너 앱. iPhone·Mac·Apple Watch를 지원하며 App Store 출시 후 계속 개발·운영하고 있습니다.',
     sourceVisibility: 'closed',
     links: [
       { label: 'Website', href: 'https://plico.kr/', external: true },
