@@ -6,14 +6,6 @@ export type Capability = {
   storySlugs: string[];
 };
 
-export type Product = {
-  name: 'Plico' | 'Sideby';
-  status: string;
-  summary: string;
-  sourceVisibility: 'closed' | 'public';
-  links: Link[];
-};
-
 export type Experience = {
   company: string;
   role: string;
@@ -80,39 +72,6 @@ export const capabilities: Capability[] = [
     summary:
       '기능 구현에서 멈추지 않고 실제 사용자 흐름과 운영 데이터를 확인해 반복 오류와 판단 비용을 줄입니다.',
     storySlugs: ['content-production-platform', 'settlement-incident-closure'],
-  },
-];
-
-export const products: Product[] = [
-  {
-    name: 'Plico',
-    status: 'App Store 출시 · 개발 및 운영 중',
-    summary:
-      'Apple 미리 알림의 할 일을 캘린더 일정 사이에 배치하고, 잠금 화면에서 지금 할 일과 남은 시간을 확인하는 플래너 앱. iPhone·Mac·Apple Watch를 지원하며 App Store 출시 후 계속 개발·운영하고 있습니다.',
-    sourceVisibility: 'closed',
-    links: [
-      { label: 'Website', href: 'https://plico.kr/', external: true },
-      {
-        label: 'App Store',
-        href: 'https://apps.apple.com/app/id6766375791',
-        external: true,
-      },
-    ],
-  },
-  {
-    name: 'Sideby',
-    status: '직접 개발 · 배포 및 유지보수 중',
-    summary:
-      '여러 디스플레이의 macOS 작업 공간을 하나의 Context로 묶어 함께 전환하는 앱. 직접 개발·배포하고 공개 저장소에서 유지보수하고 있습니다.',
-    sourceVisibility: 'public',
-    links: [
-      { label: 'GitHub', href: 'https://github.com/ethznn/sideby', external: true },
-      {
-        label: 'Releases',
-        href: 'https://github.com/ethznn/sideby/releases',
-        external: true,
-      },
-    ],
   },
 ];
 
@@ -203,7 +162,7 @@ export const experiences: Experience[] = [
     summary:
       '조건에 맞는 토지를 찾고 사업성을 예측하는 프롭테크 서비스에서 백엔드 개발과 운영 안정화, 레거시 전환, 배포·인프라 개선을 담당했습니다.',
     ownership:
-      '백엔드 개발과 배포, 레거시 전환, 운영 장애 분석과 비동기 처리 기반을 담당했으며 기억이 불확실한 결제·환불 업무와 확인되지 않은 수치는 제외했습니다.',
+      '백엔드 개발과 배포, 레거시 전환, 운영 장애 분석과 비동기 처리 기반을 담당했습니다.',
     sections: [
       {
         title: '배포 기반과 레거시 전환',

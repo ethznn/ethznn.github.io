@@ -5,7 +5,6 @@ const pathname = Astro.url.pathname;
 
 const navItems = [
   { label: 'Stories', href: '/stories/', active: pathname.startsWith('/stories') },
-  { label: 'Products', href: '/#products', active: false },
   { label: 'Experience', href: '/experience/', active: pathname.startsWith('/experience') },
 ];
 const externalLinks = profile.links.filter((link) => link.label === 'LinkedIn');

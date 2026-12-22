@@ -30,15 +30,13 @@ test('home keeps the approved concise hierarchy', async ({ page }) => {
   for (const heading of [
     'What I Solve',
     'Selected Engineering Stories',
-    '직접 만들고 있는 제품',
     'Experience',
     'How I Work',
     'Working With',
   ]) {
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
   }
-  await expect(page.getByText('Plico', { exact: true })).toBeVisible();
-  await expect(page.getByText('Sideby', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Plico|Sideby/)).toHaveCount(0);
   await expect(page.getByText(/Orca/)).toHaveCount(0);
   const featuredStories = page.locator('section[aria-labelledby="stories-title"]');
   await expect(

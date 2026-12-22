@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capabilities, experiences, products, profile } from '../src/data/profile';
+import { capabilities, experiences, profile } from '../src/data/profile';
 
 describe('public profile data', () => {
   it('keeps the three approved problem-solving areas', () => {
@@ -23,9 +23,8 @@ describe('public profile data', () => {
     expect(profile.introduction).toContain('8년차 백엔드 중심 소프트웨어 엔지니어');
   });
 
-  it('describes products without open-source impact claims', () => {
-    expect(products.map((item) => item.name)).toEqual(['Plico', 'Sideby']);
-    expect(JSON.stringify(products)).not.toMatch(/community|contributors|stars|Orca/i);
+  it('keeps internal drafting notes out of public copy', () => {
+    expect(JSON.stringify({ profile, experiences })).not.toMatch(/기억이 불확실|확인되지 않은/);
   });
 
   it('separates the two ECS clusters without disclosing an infrastructure count', () => {
