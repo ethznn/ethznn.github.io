@@ -1,53 +1,25 @@
 ---
 import { getCollection } from 'astro:content';
 import StoryCard from '../../components/StoryCard.astro';
+import StoryRow from '../../components/StoryRow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const stories = (await getCollection('stories')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout
-  title="Engineering Stories — Hyeonho Lee"
-  description="실제 제품과 운영 문제를 분석하고 설계·구현·검증한 이현호의 Engineering Stories입니다."
-  canonicalPath="/stories/"
->
-  <header class="stories-header page-shell">
-    <div class="reading-width">
-      <p class="eyebrow">Evidence of problem solving</p>
-      <h1>Engineering Stories</h1>
-      <p>
-        기술 목록보다 문제를 어떻게 나누고, 어떤 선택을 했으며, 운영에서 무엇이 달라졌는지를 기록합니다.
-      </p>
-    </div>
+<BaseLayout title="프로젝트 — 이현호" description="제품을 출시하고 운영하며 풀었던 일과 그 과정을 정리했습니다." canonicalPath="/stories/">
+  <header class="page-header page-shell">
+    <h1>프로젝트</h1>
+    <p>제품을 출시하고 운영하며 풀었던 일입니다. 어떤 선택을 왜 했는지, 마지막에 무엇을 확인했는지 적었습니다.</p>
   </header>
-  <section class="stories page-shell" aria-label="Engineering Story 목록">
-    {stories.map((story) => <StoryCard {story} />)}
+  <section class="page-shell" aria-label="프로젝트 목록">
+    <div class="cards">{stories.filter((s) => s.data.featured).map((story) => <StoryCard {story} heading="h2" />)}</div>
+    <ul class="list">{stories.filter((s) => !s.data.featured).map((story) => <StoryRow {story} />)}</ul>
   </section>
 </BaseLayout>
 
 <style>
-  .stories-header {
-    padding-block: clamp(4rem, 9vw, 7rem) clamp(2.5rem, 5vw, 4rem);
-  }
-
-  .stories-header h1 {
-    margin-bottom: 1.5rem;
-  }
-
-  .stories-header p:last-child {
-    color: var(--muted);
-    font-size: clamp(1.08rem, 2vw, 1.25rem);
-  }
-
-  .stories {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  @media (max-width: 52rem) {
-    .stories {
-      grid-template-columns: 1fr;
-    }
-  }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+  .list { margin: 2rem 0 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
+  @media (max-width: 52rem) { .cards { grid-template-columns: minmax(0, 1fr); } }
 </style>

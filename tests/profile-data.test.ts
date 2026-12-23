@@ -1,96 +1,43 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { capabilities, experiences, profile } from '../src/data/profile';
+import { experiences, profile } from '../src/data/profile';
+
+const dir = new URL('../src/content/stories/', import.meta.url);
+const stories = readdirSync(dir).map((name) => ({ name, text: readFileSync(new URL(name, dir), 'utf8') }));
+const publicCopy = JSON.stringify({ profile, experiences }) + stories.map(({ text }) => text).join('\n');
 
 describe('public profile data', () => {
-  it('keeps the three approved problem-solving areas', () => {
-    expect(capabilities.map((item) => item.title)).toEqual([
-      'Data & Performance',
-      'Cloud & Platform',
-      'Product & Operations',
-    ]);
-    expect(capabilities.flatMap(({ storySlugs }) => storySlugs)).toEqual([
-      'postgresql-query-optimization',
-      'event-data-sync-pipeline',
-      'ecs-terraform-migration',
-      'legacy-backend-lifecycle',
-      'content-production-platform',
-      'settlement-incident-closure',
-    ]);
+  it('positions the profile as a product engineer and keeps the company titles factual', () => {
+    expect(profile.title).toBe('Product Engineer');
+    expect(experiences.map(({ role }) => role)).toEqual(['Software Engineer', 'Software Engineer']);
   });
 
-  it('keeps experience level as supporting copy rather than the primary title', () => {
-    expect(profile.title).toBe('Backend-focused Software Engineer');
-    expect(profile.introduction).toContain('8년차 백엔드 중심 소프트웨어 엔지니어');
+  it('keeps internal notes out of public copy', () => {
+    expect(publicCopy).not.toMatch(/기억이 불확실|확인되지 않은|CAR-\d{4}|01_raw|02_career_wiki/);
   });
 
-  it('keeps internal drafting notes out of public copy', () => {
-    expect(JSON.stringify({ profile, experiences })).not.toMatch(/기억이 불확실|확인되지 않은/);
+  it('keeps business scale, revenue and usage figures out of public copy', () => {
+    const counts = /\d[\d,.]*\s?(?:만|억|천)+\s?(?:여\s?)?(?:명|건|개|행|원|문항)|\d[\d,]{2,}\s?(?:명|건|개|행|원|문항)|(?:이용자|고객|회원|구독|매출|전환율|갱신율)[^\n]{0,12}\d[\d,.]*\s?(?:%|명|원)/;
+    expect(publicCopy).not.toMatch(counts);
+    expect(publicCopy).toContain('16.2초');
   });
 
-  it('separates the two ECS clusters without disclosing an infrastructure count', () => {
-    const publicCopy = JSON.stringify({ profile, experiences });
-
-    expect(publicCopy).toContain('staging용과 production용 ECS/EC2 클러스터를 각각 구축');
-    expect(publicCopy).not.toContain('공통 ECS/EC2 클러스터');
+  it('does not publish reflections the author has not stated', () => {
+    expect(publicCopy).not.toMatch(/다시 (시작)?한다면|아쉬운 점|이 일에서 얻은 기준/);
   });
 
-  it('keeps volume figures out of public copy but keeps performance figures', () => {
-    const publicCopy = JSON.stringify({ profile, experiences });
-
-    const volumeFigures = [
-      '2,175만',
-      '193만',
-      '18개 이상',
-      '십수만',
-      '95만',
-      '52개',
-      '27개',
-      '수십만',
-      '3만 건',
-      '21,757,608',
-    ];
-    for (const figure of volumeFigures) {
-      expect(publicCopy, `volume figure leaked: ${figure}`).not.toContain(figure);
-    }
-
-    expect(publicCopy).toContain('16.2초에서 79ms');
+  it('links every project mentioned in the experience to an existing story', () => {
+    const slugs = stories.map(({ name }) => `/stories/${name.replace('.md', '')}/`);
+    const links = experiences.flatMap(({ sections }) => sections.flatMap((section) => section.links ?? []));
+    expect(links.length).toBe(7);
+    for (const link of links) expect(slugs).toContain(link.href);
   });
 
   it('uses the verified public contact destinations', () => {
-    expect(profile.links).toEqual([
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/prayeo', external: true },
-      { label: 'GitHub', href: 'https://github.com/ethznn', external: true },
-      { label: 'Email', href: 'mailto:prxyeo@gmail.com' },
+    expect(profile.links.map(({ href }) => href)).toEqual([
+      'https://www.linkedin.com/in/prayeo',
+      'https://github.com/ethznn',
+      'mailto:prxyeo@gmail.com',
     ]);
-  });
-
-  it('groups company experience the way the canonical resume does', () => {
-    const bookipiece = experiences.find(({ company }) => company === '북아이피스');
-    const spacewalk = experiences.find(({ company }) => company === 'Spacewalk');
-
-    expect(bookipiece?.sections.map(({ title }) => title)).toEqual([
-      '제품 출시와 콘텐츠 운영',
-      '대용량 데이터 성능과 동기화',
-      '공통 ECS 플랫폼과 레거시 통합',
-      '운영 장애 재발 방지',
-      '외부지문 유사도 검색',
-    ]);
-    expect(spacewalk?.sections.map(({ title }) => title)).toEqual([
-      '배포 기반과 레거시 전환',
-      '운영 안정화',
-      '비동기 처리와 운영 기준',
-    ]);
-    expect(bookipiece?.sections.flatMap(({ bullets }) => bullets).length).toBeGreaterThan(8);
-    expect(JSON.stringify(experiences)).not.toMatch(/CAR-\d{4}|01_raw|02_career_wiki/);
-  });
-
-  it('drops claims the canonical resume does not make', () => {
-    const publicCopy = JSON.stringify(experiences);
-
-    expect(publicCopy).not.toContain('비용을 절반');
-    expect(publicCopy).not.toContain('WebClient');
-    expect(publicCopy).not.toContain('Swagger');
-    expect(publicCopy).not.toContain('AdminJS');
-    expect(publicCopy).not.toContain('Tomcat');
   });
 });

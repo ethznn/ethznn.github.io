@@ -2,232 +2,93 @@
 import { getCollection } from 'astro:content';
 import ExperienceItem from '../components/ExperienceItem.astro';
 import StoryCard from '../components/StoryCard.astro';
+import StoryRow from '../components/StoryRow.astro';
+import Visual from '../components/Visual.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { capabilities, experiences, profile } from '../data/profile';
+import { experiences, profile } from '../data/profile';
 
-const stories = (await getCollection('stories', ({ data }) => data.featured)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const all = (await getCollection('stories')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter(({ data }) => data.featured);
+const [lead, ...rest] = featured;
+const others = all.filter(({ data }) => !data.featured);
 ---
 
-<BaseLayout
-  title="이현호 — Backend-focused Software Engineer"
-  description={profile.introduction}
-  canonicalPath="/"
->
+<BaseLayout title="이현호 — Product Engineer" description={profile.introduction} canonicalPath="/">
   <section class="hero page-shell">
-    <div class="reading-width">
-      <p class="eyebrow">Software Engineer · Seoul</p>
-      <h1>{profile.title}</h1>
-      <p class="hero__introduction">{profile.introduction}</p>
-      <p class="hero__english" lang="en">{profile.englishIntroduction}</p>
+    <div class="hero__text">
+      <h1>{profile.name}<span>{profile.title}</span></h1>
+      <p>
+        선생님이 교재 문항으로 시험지를 만드는 <a href="/stories/content-production-platform/">쏠북 엑스퍼트</a>의
+        메인 백엔드를 첫 출시부터 맡고 있습니다.
+      </p>
+      <p>
+        무엇을 만들지 정하는 단계부터 참여해, 출시한 뒤의 운영과 개선까지 이어 갑니다.
+      </p>
       <div class="hero__actions">
-        <a class="button-link" href="/stories/">Engineering Stories 보기</a>
-        <a class="button-link button-link--secondary" href="/experience/">Experience</a>
+        <a class="button-link" href="#projects">프로젝트 보기</a>
+        <a class="button-link button-link--secondary" href="/experience/">경력 보기</a>
       </div>
     </div>
+    <div class="hero__visual"><Visual kind="pick-question" /></div>
   </section>
 
-  <section class="section page-shell" aria-labelledby="capabilities-title">
-    <p class="eyebrow">Problems, not tool lists</p>
-    <h2 id="capabilities-title">What I Solve</h2>
-    <div class="capability-grid">
-      {capabilities.map((capability, index) => (
-        <article class="capability">
-          <span aria-hidden="true">0{index + 1}</span>
-          <h3>{capability.title}</h3>
-          <p>{capability.summary}</p>
-        </article>
-      ))}
+  <section id="projects" class="section page-shell" aria-labelledby="projects-title">
+    <h2 id="projects-title">프로젝트</h2>
+    <div class="cards">
+      {lead && <StoryCard story={lead} lead />}
+      {rest.map((story) => <StoryCard {story} />)}
     </div>
+    <ul class="list">{others.map((story) => <StoryRow {story} />)}</ul>
   </section>
 
-  <section class="section page-shell" aria-labelledby="stories-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Problem → reasoning → result</p>
-        <h2 id="stories-title">Selected Engineering Stories</h2>
-      </div>
-      <a href="/stories/">전체 Stories 보기 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="story-grid">
-      {stories.map((story) => <StoryCard {story} />)}
+  <section class="section page-shell" aria-labelledby="work-title">
+    <h2 id="work-title">일하는 방식</h2>
+    <div class="principles">
+      {profile.howIWork.map((item) => <article><h3>{item.title}</h3><p>{item.text}</p></article>)}
     </div>
   </section>
 
   <section class="section page-shell" aria-labelledby="experience-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">2018 — Now</p>
-        <h2 id="experience-title">Experience</h2>
-      </div>
-      <a href="/experience/">경력 자세히 보기 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="experience-list">
-      {experiences.map((experience) => <ExperienceItem {experience} compact />)}
-    </div>
+    <h2 id="experience-title">경력</h2>
+    {experiences.map((experience) => <ExperienceItem {experience} compact />)}
+    <p class="more"><a href="/experience/">경력 자세히 보기</a></p>
   </section>
 
-  <section class="section page-shell split-section">
-    <div>
-      <p class="eyebrow">Principles</p>
-      <h2>How I Work</h2>
-      <ul class="principle-list">
-        {profile.howIWork.map((principle) => <li>{principle}</li>)}
-      </ul>
-    </div>
-    <div>
-      <p class="eyebrow">Tools in context</p>
-      <h2>Working With</h2>
-      <ul class="tool-list" aria-label="주요 기술">
-        {profile.workingWith.map((technology) => <li>{technology}</li>)}
-      </ul>
-    </div>
+  <section class="section page-shell" aria-labelledby="skills-title">
+    <h2 id="skills-title">기술</h2>
+    <dl class="skills">
+      {profile.skills.map((group) => <div><dt>{group.label}</dt><dd>{group.items.join(', ')}</dd></div>)}
+    </dl>
   </section>
 </BaseLayout>
 
 <style>
-  .hero {
-    padding-block: clamp(4.5rem, 11vw, 8.5rem);
-  }
-
-  .hero h1 {
-    margin-bottom: 1.6rem;
-  }
-
-  .hero__introduction {
-    max-width: 42rem;
-    margin-bottom: 1rem;
-    font-size: clamp(1.12rem, 2vw, 1.36rem);
-  }
-
-  .hero__english {
-    max-width: 39rem;
-    margin-bottom: 2rem;
-    color: var(--muted);
-  }
-
-  .hero__actions,
-  .section-heading,
-  .split-section {
-    display: flex;
-    gap: 0.8rem;
-  }
-
-  .hero__actions {
-    flex-wrap: wrap;
-  }
-
-  .section {
-    padding-block: clamp(3.8rem, 8vw, 7rem);
-  }
-
-  .section-heading {
-    align-items: end;
-    justify-content: space-between;
-    margin-bottom: 2.1rem;
-  }
-
-  .section-heading h2,
-  .section-heading .eyebrow {
-    margin-bottom: 0;
-  }
-
-  .section-heading > a {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding-block: 0.55rem;
-    font-weight: 750;
-  }
-
-  .capability-grid,
-  .story-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .capability {
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .capability > span {
-    display: block;
-    margin-bottom: 2.6rem;
-    color: var(--accent);
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-
-  .capability p,
-  .principle-list {
-    color: var(--muted);
-  }
-
-  .experience-list {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .split-section {
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
-  .split-section > div {
-    flex: 1 1 0;
-  }
-
-  .principle-list {
-    display: grid;
-    gap: 0.75rem;
-    max-width: 34rem;
-  }
-
-  .tool-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .tool-list li {
-    padding: 0.42rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    font-size: 0.88rem;
-  }
-
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); padding-block: clamp(2.6rem, 6vw, 4.6rem) clamp(0.6rem, 2vw, 1.4rem); }
+  h1 { margin-bottom: 1.5rem; }
+  h1 span { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.5em; font-weight: 550; letter-spacing: -0.015em; }
+  .hero__text p { max-width: 32rem; margin-bottom: 1rem; font-size: 1.12rem; line-height: 1.75; word-break: keep-all; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
+  .hero__visual { padding: clamp(1rem, 2.5vw, 1.8rem); border-radius: 20px; background: var(--tint); }
+  .hero__visual :global(.drop) { animation: arrive 700ms 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .hero__visual :global(.pick) { animation: appear 450ms 150ms ease-out backwards; }
+  .hero__visual :global(.route), .hero__visual :global(.tip) { animation: appear 450ms 450ms ease-out backwards; }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes arrive { from { opacity: 0; transform: translateX(-26px); } }
+  .section { padding-top: clamp(3.4rem, 7vw, 5.4rem); scroll-margin-top: 2rem; }
+  .section h2 { margin-bottom: 1.5rem; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  .list { margin: 2rem 0 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
+  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; }
+  .principles h3 { margin-bottom: 0.5rem; font-size: 1.08rem; }
+  .principles p { margin: 0; color: var(--muted); word-break: keep-all; }
+  .more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+  .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; margin: 0; }
+  .skills dt { margin-bottom: 0.35rem; font-weight: 700; }
+  .skills dd { margin: 0; color: var(--muted); }
   @media (max-width: 52rem) {
-    .story-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .capability-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .capability > span {
-      margin-bottom: 0.8rem;
-    }
+    .hero, .cards, .principles, .skills { grid-template-columns: minmax(0, 1fr); }
+    .principles { gap: 1.5rem; }
+    .skills { gap: 1.1rem; }
   }
-
-  @media (max-width: 42rem) {
-    .section-heading,
-      .split-section {
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    .section-heading {
-      margin-bottom: 1.4rem;
-    }
-
-    .split-section {
-      gap: 4rem;
-    }
-  }
+  @media (prefers-reduced-motion: reduce) { .hero__visual :global(*) { animation: none !important; } }
 </style>

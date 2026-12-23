@@ -1,5 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Compare from '../components/Compare.astro';
+import Flow from '../components/Flow.astro';
+import Visual from '../components/Visual.astro';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -10,8 +13,6 @@ interface Props {
 
 const { story, previous, next } = Astro.props;
 const canonicalPath = `/stories/${story.id}/`;
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -38,38 +39,35 @@ const jsonLd = {
 
   <article class="story page-shell">
     <header class="story__header reading-width">
-      <a class="story__back" href="/stories/"><span aria-hidden="true">←</span> Engineering Stories</a>
-      <p class="eyebrow">Engineering Story</p>
+      <a class="story__back" href="/stories/"><span aria-hidden="true">←&nbsp;</span>프로젝트</a>
       <h1>{story.data.title}</h1>
       <p class="story__summary">{story.data.summary}</p>
-      <div class="story__meta">
-        <strong>{story.data.metric}</strong>
-        <span>
-          <time datetime={story.data.publishedAt.toISOString()}>{formatDate(story.data.publishedAt)}</time>
-          {story.data.updatedAt.getTime() !== story.data.publishedAt.getTime() && (
-            <> · 수정 <time datetime={story.data.updatedAt.toISOString()}>{formatDate(story.data.updatedAt)}</time></>
-          )}
-        </span>
-      </div>
-      <ul class="story__topics" aria-label="주요 기술">
-        {story.data.topics.map((topic) => <li>{topic}</li>)}
-      </ul>
+      <p class="story__topics">{story.data.topics.join(' · ')}</p>
+      <dl class="story__facts">
+        {story.data.facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.text}</dd></div>)}
+      </dl>
     </header>
+
+    <div class="story__figures">
+      {story.data.featured && !story.data.compare && <div class="story__visual"><Visual kind={story.id} /></div>}
+      {story.data.compare && <Compare rows={story.data.compare} />}
+      <Flow title={story.data.flow.title} steps={story.data.flow.steps} />
+    </div>
 
     <div class="story__body reading-width">
       <slot />
     </div>
 
-    <nav class="story__pagination reading-width" aria-label="다른 Engineering Story">
+    <nav class="story__pagination reading-width" aria-label="다른 프로젝트">
       {previous ? (
         <a href={`/stories/${previous.id}/`}>
-          <span>이전 Story</span>
+          <span>이전 프로젝트</span>
           <strong>{previous.data.title}</strong>
         </a>
       ) : <span />}
       {next && (
         <a href={`/stories/${next.id}/`} class="story__next">
-          <span>다음 Story</span>
+          <span>다음 프로젝트</span>
           <strong>{next.data.title}</strong>
         </a>
       )}
@@ -79,7 +77,7 @@ const jsonLd = {
 
 <style>
   .story {
-    padding-block: clamp(4rem, 9vw, 7rem);
+    padding-block: clamp(2.2rem, 5vw, 3.5rem);
   }
 
   .story__header,
@@ -92,13 +90,13 @@ const jsonLd = {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    margin-bottom: 3rem;
-    font-weight: 750;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
   }
 
   .story h1 {
-    margin-bottom: 1.5rem;
-    font-size: clamp(2.2rem, 5.4vw, 3.9rem);
+    margin-bottom: 1rem;
+    font-size: clamp(1.9rem, 4.2vw, 2.75rem);
   }
 
   .story__summary {
@@ -107,50 +105,22 @@ const jsonLd = {
     font-size: clamp(1.12rem, 2vw, 1.3rem);
   }
 
-  .story__meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 2.6rem;
-    padding-block: 1.2rem;
-    border-block: 1px solid var(--line);
-  }
-
-  .story__meta strong {
-    color: var(--accent);
-    font-size: clamp(1.35rem, 3vw, 1.9rem);
-  }
-
-  .story__meta span {
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .story__topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .story__topics li {
-    padding: 0.3rem 0.62rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
+  .story__topics { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .story__facts { display: grid; gap: 0.75rem; margin: 2rem 0 0; padding-block: 1.4rem; border-block: 1px solid var(--line); }
+  .story__facts div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0.8rem; }
+  .story__facts dt { color: var(--muted); }
+  .story__facts dd { margin: 0; word-break: keep-all; }
+  .story__visual { display: grid; justify-items: center; padding: 1.2rem; border-radius: 16px; background: var(--tint); }
+  .story__visual :global(.visual:not(.visual--small)) { max-width: 30rem; }
+  .story__figures { display: grid; gap: 1rem; max-width: 54rem; margin: 2rem auto 0; }
 
   .story__body {
-    padding-block: clamp(3.8rem, 8vw, 6.5rem);
+    padding-block: clamp(2.6rem, 6vw, 4rem);
   }
 
   .story__body :global(h2) {
-    margin: 4rem 0 1.1rem;
-    font-size: clamp(1.55rem, 3vw, 2.05rem);
+    margin: 2.8rem 0 0.8rem;
+    font-size: clamp(1.3rem, 2.4vw, 1.55rem);
   }
 
   .story__body :global(h2:first-child) {
@@ -158,15 +128,14 @@ const jsonLd = {
   }
 
   .story__body :global(p) {
-    color: var(--muted);
+    word-break: keep-all;
     font-size: 1.05rem;
   }
 
   .story__body :global(ul),
   .story__body :global(ol) {
     display: grid;
-    gap: 0.65rem;
-    color: var(--muted);
+    gap: 0.5rem;
     font-size: 1.02rem;
   }
 
@@ -195,15 +164,16 @@ const jsonLd = {
     flex-direction: column;
     justify-content: center;
     min-height: 6rem;
-    padding: 0.8rem;
-    border-radius: 0.5rem;
+    padding: 0.8rem 0;
     color: var(--text);
     text-decoration: none;
   }
 
-  .story__pagination a:hover {
-    background: var(--surface);
+  .story__pagination a:hover strong {
+    color: var(--accent);
   }
+
+  .story__pagination strong { word-break: keep-all; text-wrap: balance; }
 
   .story__pagination span {
     color: var(--muted);
@@ -215,11 +185,6 @@ const jsonLd = {
   }
 
   @media (max-width: 38rem) {
-    .story__meta {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
     .story__pagination {
       grid-template-columns: 1fr;
     }

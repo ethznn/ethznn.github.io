@@ -1,0 +1,126 @@
+---
+interface Props { kind: string }
+const { kind } = Astro.props;
+const cells = Array.from({ length: 28 }, (_, i) => ({ x: 24 + (i % 7) * 30, y: 54 + Math.floor(i / 7) * 32, odd: i === 13 }));
+const sheets = [
+  { title: '시험지', x: 28 },
+  { title: '단어장', x: 136 },
+  { title: '본문 분석', x: 244 },
+  { title: '워크북', x: 352 },
+];
+---
+
+{kind === 'pick-question' && (
+  <svg class="visual" viewBox="0 0 480 300" role="img" aria-label="교재 페이지에서 문항 하나를 선택해 새 시험지로 옮기는 그림">
+    <rect class="paper" x="36" y="22" width="206" height="256" rx="6" />
+    <rect class="ink" x="54" y="42" width="78" height="8" rx="4" />
+    {[74, 142, 210].map((y, i) => (
+      <g>
+        <text class="num" x="54" y={y + 12}>{i + 1}</text>
+        <rect class="line" x="74" y={y + 3} width="146" height="6" rx="3" />
+        <rect class="line" x="74" y={y + 17} width="120" height="6" rx="3" />
+        <rect class="line soft" x="74" y={y + 33} width="52" height="6" rx="3" />
+        <rect class="line soft" x="138" y={y + 33} width="52" height="6" rx="3" />
+      </g>
+    ))}
+    <g class="pick">
+      <rect class="select" x="46" y="134" width="184" height="56" rx="3" />
+      {[[46, 134], [230, 134], [46, 190], [230, 190]].map(([x, y]) => <rect class="handle" x={x - 4} y={y - 4} width="8" height="8" rx="1.5" />)}
+    </g>
+    <path class="route" d="M238 162 C 268 162, 262 104, 296 104" />
+    <path class="tip" d="M290 98 l8 6 l-8 6" />
+    <rect class="paper" x="304" y="48" width="140" height="196" rx="6" />
+    <rect class="ink" x="320" y="66" width="56" height="7" rx="3.5" />
+    <g class="drop">
+      <rect class="wash" x="314" y="86" width="120" height="40" rx="3" />
+      <text class="num on" x="321" y="103">1</text>
+      <rect class="line on" x="336" y="95" width="84" height="5" rx="2.5" />
+      <rect class="line on" x="336" y="107" width="62" height="5" rx="2.5" />
+    </g>
+    {[142, 184].map((y, i) => (
+      <g>
+        <text class="num" x="321" y={y + 9}>{i + 2}</text>
+        <rect class="line soft" x="336" y={y} width="84" height="5" rx="2.5" />
+        <rect class="line soft" x="336" y={y + 12} width="62" height="5" rx="2.5" />
+      </g>
+    ))}
+  </svg>
+)}
+
+{kind === 'content-production-platform' && (
+  <svg class="visual" viewBox="0 0 480 270" role="img" aria-label="검수를 마친 문항이 시험지, 단어장, 본문 분석, 워크북으로 쓰이는 그림">
+    <rect class="select" x="150" y="20" width="180" height="46" rx="6" /><rect class="solid" x="151" y="21" width="178" height="44" rx="5" />
+    <path class="check dark" d="M170 43 l6 6 l11 -12" /><text class="cap left strong" x="198" y="48">검수한 문항</text>
+    <path class="branch" d="M240 66 V92 M78 112 V92 H402 V112 M186 92 V112 M294 92 V112" />
+    {sheets.map(({ title, x }, i) => (
+      <g>
+        <rect class="paper" x={x} y="112" width="100" height="132" rx="6" />
+        <text class="cap left strong small" x={x + 12} y="136">{title}</text>
+        {i === 0 && [152, 176, 200].map((y) => <g><rect class="dot" x={x + 12} y={y} width="6" height="6" rx="3" /><rect class="line" x={x + 24} y={y} width="62" height="5" rx="2.5" /><rect class="line soft" x={x + 24} y={y + 10} width="44" height="5" rx="2.5" /></g>)}
+        {i === 1 && [152, 168, 184, 200, 216].map((y) => <g><rect class="line" x={x + 12} y={y} width="30" height="5" rx="2.5" /><rect class="line soft" x={x + 52} y={y} width="34" height="5" rx="2.5" /></g>)}
+        {i === 2 && <g><rect class="wash" x={x + 12} y="163" width="50" height="12" rx="2" />{[152, 166, 180, 194, 208, 222].map((y, n) => <rect class={n === 1 ? 'line on' : 'line soft'} x={x + 12} y={y} width={[76, 48, 70, 76, 58, 40][n]} height="5" rx="2.5" />)}</g>}
+        {i === 3 && [152, 178, 204].map((y) => <g><rect class="line soft" x={x + 12} y={y} width="76" height="5" rx="2.5" /><path class="blank" d={`M${x + 12} ${y + 18} H${x + 60}`} /></g>)}
+      </g>
+    ))}
+  </svg>
+)}
+
+{kind === 'monthly-subscription-payment' && (
+  <svg class="visual visual--small" viewBox="0 0 330 210" role="img" aria-label="세 번째 결제의 결과를 확인한 뒤에만 네 번째 결제로 넘어가는 그림">
+    <path class="rail" d="M40 118 H200" /><path class="rail wait" d="M234 118 H288" />
+    {[40, 122].map((x, i) => (
+      <g><circle class="done" cx={x} cy="118" r="17" /><path class="check" d={`M${x - 6} 118 l5 5 l8 -9`} /><text class="cap" x={x} y="159">{i + 1}회차</text></g>
+    ))}
+    <circle class="ask" cx="211" cy="118" r="21" /><text class="q" x="211" y="125">?</text><text class="cap strong" x="211" y="163">3회차</text>
+    <path class="route" d="M197 95 C 184 54, 238 54, 226 92" /><path class="tip" d="M219 85 l6 9 l7 -8" />
+    <text class="cap" x="211" y="46">같은 키로 확인</text>
+    <circle class="next" cx="294" cy="118" r="17" /><text class="cap" x="294" y="159">4회차</text>
+  </svg>
+)}
+
+{kind === 'postgresql-query-optimization' && (
+  <svg class="visual visual--small" viewBox="0 0 330 210" role="img" aria-label="자료 필터 조회 시간이 16.2초에서 79밀리초로 줄어든 막대그래프">
+    <text class="cap left" x="24" y="52">이전</text>
+    <path class="before" d="M24 62 H222 a4 4 0 0 1 4 4 V78 a4 4 0 0 1 -4 4 H24 Z" /><text class="big" x="236" y="79">16.2초</text>
+    <text class="cap left" x="24" y="122">이후</text>
+    <path class="after" d="M24 132 H26 V152 H24 Z" /><text class="big" x="36" y="149">79ms</text>
+    <text class="cap left" x="24" y="188">자료 필터 조회 SQL</text>
+  </svg>
+)}
+
+{kind === 'settlement-incident-closure' && (
+  <svg class="visual visual--small" viewBox="0 0 330 210" role="img" aria-label="오류가 있는 한 건만 따로 떼어 내고 나머지는 저장하는 그림">
+    <text class="cap left" x="24" y="38">그대로 저장</text>
+    {cells.map((c) => <rect class={c.odd ? 'gap' : 'cell'} x={c.x} y={c.y} width="22" height="24" rx="4" />)}
+    <path class="route" d="M234 98 H262" /><path class="tip" d="M256 92 l7 6 l-7 6" />
+    <rect class="select" x="274" y="81" width="30" height="34" rx="5" />
+    <text class="cap" x="289" y="138">따로 확인</text>
+  </svg>
+)}
+
+<style>
+  .visual { width: 100%; height: auto; font-family: inherit; }
+  .visual--small { max-width: 21rem; }
+  .paper { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+  .ink { fill: var(--text); }
+  .line { fill: var(--line-strong); } .line.soft { opacity: 0.6; }
+  .num { fill: var(--text); font-size: 13px; font-weight: 700; }
+  .num.on { fill: var(--accent); } .line.on { fill: var(--accent); opacity: 0.55; }
+  .select { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .handle { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+  .wash { fill: var(--tint-strong); }
+  .route { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  .tip { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rail { stroke: var(--accent); stroke-width: 2; } .rail.wait { stroke: var(--line-strong); stroke-dasharray: 5 5; }
+  .done { fill: var(--accent); } .check { fill: none; stroke: var(--surface); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .ask { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; } .q { fill: var(--accent); font-size: 20px; font-weight: 750; text-anchor: middle; }
+  .next { fill: var(--surface); stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 5 5; }
+  .solid { fill: var(--surface); } .check.dark { stroke: var(--accent); }
+  .branch { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .dot { fill: var(--text); } .blank { stroke: var(--accent); stroke-width: 1.5; }
+  .cap { fill: var(--muted); font-size: 15px; text-anchor: middle; } .cap.left { text-anchor: start; } .cap.strong { fill: var(--text); font-weight: 700; }
+  .cap.small { font-size: 14px; }
+  .big { fill: var(--text); font-size: 20px; font-weight: 750; letter-spacing: -0.02em; }
+  .before { fill: var(--bar-before); } .after { fill: var(--accent); }
+  .cell { fill: var(--accent); opacity: 0.32; } .gap { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
+</style>

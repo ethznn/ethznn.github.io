@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { story: CollectionEntry<'stories'> }
+const { story } = Astro.props;
+---
+
+<li class="row">
+  <a href={`/stories/${story.id}/`}>
+    <strong>{story.data.title}</strong>
+    <span>{story.data.topics.join(' · ')}</span>
+  </a>
+</li>
+
+<style>
+  .row { border-top: 1px solid var(--line); }
+  a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.2rem 2rem; padding: 1.05rem 0; color: var(--text); text-decoration: none; }
+  strong { font-weight: 650; word-break: keep-all; }
+  span { color: var(--muted); font-size: 0.9rem; }
+  a:hover strong { color: var(--accent); }
+  @media (max-width: 42rem) { a { grid-template-columns: 1fr; } }
+</style>

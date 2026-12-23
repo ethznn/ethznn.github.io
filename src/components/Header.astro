@@ -4,15 +4,15 @@ import { profile } from '../data/profile';
 const pathname = Astro.url.pathname;
 
 const navItems = [
-  { label: 'Stories', href: '/stories/', active: pathname.startsWith('/stories') },
-  { label: 'Experience', href: '/experience/', active: pathname.startsWith('/experience') },
+  { label: '프로젝트', href: '/stories/', active: pathname.startsWith('/stories') },
+  { label: '경력', href: '/experience/', active: pathname.startsWith('/experience') },
 ];
 const externalLinks = profile.links.filter((link) => link.label === 'LinkedIn');
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="site-brand" href="/" aria-label="Hyeonho Lee 홈">Hyeonho Lee</a>
+    <a class="site-brand" href="/" aria-label="Hyeonho Lee 홈">이현호</a>
     <nav aria-label="주요 탐색">
       <ul class="site-nav">
         {navItems.map((item) => (
